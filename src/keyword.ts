@@ -28,3 +28,17 @@ export function filterRows<T extends Record<string, unknown>>(
     return containsKeyword(kw, texts as ReadonlyArray<string | null | undefined>)
   })
 }
+
+/**
+ * Apply local search to rows: a custom matcher when provided, generic
+ * case-insensitive matching otherwise. Empty/whitespace keywords return all
+ * rows without invoking the custom matcher.
+ */
+export function applySearch<T extends Record<string, unknown>>(
+  rows: readonly T[],
+  keyword: string,
+  searchFilter?: (row: T, keyword: string) => boolean,
+): T[] {
+  if (!keyword.trim()) return [...rows]
+  return searchFilter ? rows.filter((r) => searchFilter(r, keyword)) : filterRows(rows, keyword)
+}

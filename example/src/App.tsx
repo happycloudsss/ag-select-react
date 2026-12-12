@@ -213,6 +213,22 @@ export default function App() {
           placeholder="Pick users…"
         />
       </Section>
+
+      <Section
+        title="10 · Custom search filter (searchFilter)"
+        hint="Only the Name column is searched here: try 'admin' (no match) vs 'user 03'."
+      >
+        <AgSelect
+          loadOptions={loadUsers}
+          searchMode="local"
+          searchFilter={(row, kw) =>
+            String(row.label).toLowerCase().includes(kw.trim().toLowerCase())
+          }
+          multiple
+          width={400}
+          placeholder="Pick users…"
+        />
+      </Section>
     </main>
   )
 }

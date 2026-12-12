@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0] - 2026-12-12
+
+### Added
+
+- `searchFilter` prop: custom row matcher for local search (search specific fields,
+  pinyin, formatted values, …); empty keywords skip matching. Exported `applySearch` helper.
+
 ## [0.2.0] - 2026-12-12
 
 ### Added

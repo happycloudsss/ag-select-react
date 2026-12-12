@@ -64,6 +64,7 @@ import 'ag-select-react/style.css'
 | `options`      | `Array<string \| number \| {label, value}>`     | —                | Simple value-list mode (derives rows, hides header)    |
 | `loadOptions`  | `(keyword: string) => Promise<Row[]>`           | —                | Lazy data source; loads on open and on search          |
 | `searchMode`   | `'server' \| 'local'`                           | `'server'`       | Lazy search: re-query `loadOptions`, or load once then filter locally |
+| `searchFilter` | `(row: Row, keyword: string) => boolean`        | —                | Custom row matcher for local search (search specific fields, pinyin, …) |
 | `rowKey`       | `string`                                        | `'id'`           | Field used as the stable row identity                  |
 | `labelField`   | `string`                                        | label→name→id    | Field rendered in the trigger and chips                |
 | `renderLabel`  | `(row: Row) => ReactNode`                       | —                | Custom rich display for selected rows (trigger/chips)  |

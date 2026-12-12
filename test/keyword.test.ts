@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { containsKeyword, filterRows } from '../src/keyword'
+import { applySearch, containsKeyword, filterRows } from '../src/keyword'
 
 describe('containsKeyword', () => {
   it('matches case-insensitively', () => {
@@ -46,5 +46,37 @@ describe('filterRows', () => {
 
   it('keeps the original row objects', () => {
     expect(filterRows(rows, 'gam')[0]).toBe(rows[2])
+  })
+})
+
+describe('applySearch', () => {
+  const rows = [
+    { id: '1', label: 'Alpha', role: 'Admin' },
+    { id: '2', label: 'Beta', role: 'Viewer' },
+  ]
+
+  it('returns all rows for empty keywords without calling the custom filter', () => {
+    let called = 0
+    const result = applySearch(rows, '   ', () => {
+      called++
+      return true
+    })
+    expect(result).toHaveLength(2)
+    expect(called).toBe(0)
+  })
+
+  it('uses the custom matcher with the raw keyword when provided', () => {
+    const seen: string[] = []
+    const result = applySearch(rows, 'Alpha', (row, kw) => {
+      seen.push(kw)
+      return String(row.label) === kw // case-sensitive exact match
+    })
+    expect(result).toEqual([rows[0]])
+    expect(seen).toEqual(['Alpha', 'Alpha'])
+  })
+
+  it('falls back to generic case-insensitive matching without a custom filter', () => {
+    expect(applySearch(rows, 'admin')).toEqual([rows[0]])
+    expect(applySearch(rows, 'beta')).toEqual([rows[1]])
   })
 })

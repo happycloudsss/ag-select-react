@@ -35,7 +35,7 @@ import type {
 // are always available.
 ModuleRegistry.registerModules([AllCommunityModule])
 import { agSelectGridTheme } from './theme'
-import { filterRows } from './keyword'
+import { applySearch } from './keyword'
 import {
   getRowKey,
   getRowLabel,
@@ -48,7 +48,7 @@ import {
   type SelectValue,
 } from './selection'
 
-export { containsKeyword, filterRows } from './keyword'
+export { containsKeyword, filterRows, applySearch } from './keyword'
 export { agSelectGridTheme }
 export {
   getRowKey,
@@ -78,6 +78,9 @@ export interface AgSelectProps {
   /** Lazy search strategy: 'server' (default) re-queries `loadOptions` on search;
    *  'local' loads once per open and filters the loaded rows locally. */
   searchMode?: 'server' | 'local'
+  /** Custom row matcher for local search (any data mode, and lazy 'local' mode).
+   *  Receives the raw keyword; empty keywords skip matching entirely. */
+  searchFilter?: (row: Row, keyword: string) => boolean
   /** Field used as the stable row identity. Default: 'id'. */
   rowKey?: string
   /** Field rendered in the trigger / chips. Default: label → name → id. */
@@ -170,6 +173,7 @@ export function AgSelect({
   options,
   loadOptions,
   searchMode = 'server',
+  searchFilter,
   rowKey = 'id',
   labelField,
   renderLabel,
@@ -283,8 +287,11 @@ export function AgSelect({
   }, [search])
 
   const visibleRows = useMemo(
-    () => (loadOptions && searchMode === 'server' ? rows : filterRows(rows, debouncedSearch)),
-    [rows, debouncedSearch, loadOptions, searchMode],
+    () =>
+      loadOptions && searchMode === 'server'
+        ? rows
+        : applySearch(rows, debouncedSearch, searchFilter),
+    [rows, debouncedSearch, loadOptions, searchMode, searchFilter],
   )
 
   // ---- selection ----
