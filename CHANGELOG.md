@@ -1,0 +1,16 @@
+# Changelog
+
+## [0.1.0] - 2026-12-12
+
+### Added
+
+- Single/multi selection over an AG Grid table, or a plain value list via `options`
+- Popover width matches the trigger (`panelWidth: 'match'`) or a fixed size; controllable panel height
+- Search box inside the popover (client-side filtering, or server-side via `loadOptions`)
+- Lazy loading: rows load on open with a loading overlay and request race protection
+- Select-all + selected/total counts in the popover footer
+- Chips display with `maxRows`, per-chip remove buttons, and a clear button on the trigger
+- `valueType: 'key' | 'row'` value contracts (row objects survive filtering / lazy reloads)
+- Custom selected display: `renderLabel` (`label` scoped slot on Vue)
+- i18n text props: `searchPlaceholder`, `selectAllText`, `countText`, `emptyText`, `loadingText`
+- Controlled (`value`) / uncontrolled (`defaultValue`) state, `disabled`, theming CSS variables

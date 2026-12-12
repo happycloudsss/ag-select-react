@@ -12,6 +12,14 @@
     "react"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/happycloudsss/ag-select-react.git"
+  },
+  "homepage": "https://happycloudsss.github.io/ag-select-react/",
+  "bugs": {
+    "url": "https://github.com/happycloudsss/ag-select-react/issues"
+  },
   "type": "module",
   "sideEffects": [
     "**/*.css"

@@ -58,7 +58,15 @@ export default function App() {
   const [rowValue, setRowValue] = useState<Row[]>([tableRows[1]])
 
   return (
-    <main style={{ padding: 40, fontFamily: 'system-ui, sans-serif', color: '#101828' }}>
+    <main
+      style={{
+        padding: 40,
+        fontFamily: 'system-ui, sans-serif',
+        color: '#101828',
+        background: '#fff',
+        minHeight: '100vh',
+      }}
+    >
       <h1>ag-select-react · feature playground</h1>
 
       <Section
