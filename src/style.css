@@ -1,13 +1,22 @@
 .ag-select-root {
   display: inline-block;
+  vertical-align: top;
 }
 
+.ag-select-root--block {
+  display: block;
+  width: 100%;
+}
+
+/* ---- trigger (combobox) ---- */
+
 .ag-select-trigger {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 220px;
-  padding: 6px 10px;
+  min-height: 32px;
+  padding: 3px 8px;
   border: 1px solid var(--ag-select-border, #d0d5dd);
   border-radius: 8px;
   background: var(--ag-select-bg, #fff);
@@ -15,6 +24,7 @@
   font-size: 14px;
   line-height: 20px;
   cursor: pointer;
+  box-sizing: border-box;
 }
 
 .ag-select-trigger:focus-visible {
@@ -22,8 +32,22 @@
   outline-offset: 1px;
 }
 
-.ag-select-placeholder {
+.ag-select-root--disabled .ag-select-trigger {
+  background: var(--ag-select-disabled-bg, #f2f4f7);
+  color: var(--ag-select-disabled-text, #98a2b3);
+  cursor: not-allowed;
+}
+
+.ag-select-trigger-text {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ag-select-placeholder {
   overflow: hidden;
   text-align: left;
   text-overflow: ellipsis;
@@ -32,21 +56,94 @@
 }
 
 .ag-select-value {
-  flex: 1;
   overflow: hidden;
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* multi-select chips: the box grows with content up to maxRows, then scrolls */
+.ag-select-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: 100%;
+  overflow-y: auto;
+}
+
+.ag-select-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--ag-select-chip-bg, #eef2ff);
+  color: var(--ag-select-chip-text, #3538cd);
+  font-size: 12.5px;
+  line-height: 22px;
+  box-sizing: border-box;
+}
+
+.ag-select-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ag-select-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ag-select-chip-remove:hover {
+  background: rgba(53, 56, 205, 0.15);
+}
+
+.ag-select-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: var(--ag-select-arrow, #667085);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.ag-select-clear:hover {
+  background: rgba(102, 112, 133, 0.15);
+  color: var(--ag-select-text, #101828);
+}
+
 .ag-select-arrow {
+  display: inline-flex;
+  align-items: center;
   flex: none;
   color: var(--ag-select-arrow, #667085);
   font-size: 12px;
 }
 
+/* ---- popover ---- */
+
 .ag-select-popover {
   z-index: 1000;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   background: var(--ag-select-panel-bg, #fff);
   border: 1px solid var(--ag-select-border, #e4e7ec);
@@ -54,7 +151,114 @@
   box-shadow: 0 12px 32px rgba(16, 24, 40, 0.12);
 }
 
+.ag-select-panel-search {
+  flex: none;
+  padding: 8px 10px 6px;
+}
+
+.ag-select-panel-search input {
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--ag-select-border, #d0d5dd);
+  border-radius: 6px;
+  background: var(--ag-select-bg, #fff);
+  color: var(--ag-select-text, #101828);
+  font-size: 13px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.ag-select-panel-search input:focus {
+  border-color: var(--ag-select-accent, #4f46e5);
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.15);
+}
+
+.ag-select-panel-body {
+  position: relative;
+  overflow: hidden;
+}
+
+/* simple (headerless) mode: remove the header incl. its 1px border remnant */
+.ag-select-panel-body--no-header .ag-header {
+  display: none;
+}
+
 .ag-select-grid {
-  width: var(--ag-select-panel-width, 480px);
-  height: var(--ag-select-panel-height, 280px);
+  width: 100%;
+  height: 100%;
+}
+
+/* AgGridVue renders a bare div root; make the framework root fill the wrapper */
+.ag-select-grid > * {
+  width: 100%;
+  height: 100%;
+}
+
+.ag-select-row-selected {
+  background-color: var(--ag-select-selected-bg, #eef2ff) !important;
+}
+
+/* ---- loading / empty overlays ---- */
+
+.ag-select-loading,
+.ag-select-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ag-select-placeholder, #98a2b3);
+  font-size: 13px;
+}
+
+.ag-select-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(79, 70, 229, 0.25);
+  border-top-color: var(--ag-select-accent, #4f46e5);
+  border-radius: 50%;
+  animation: ag-select-spin 0.8s linear infinite;
+}
+
+@keyframes ag-select-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- footer (select all + counts) ---- */
+
+.ag-select-panel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+  padding: 6px 10px;
+  border-top: 1px solid var(--ag-select-border, #e4e7ec);
+  font-size: 12.5px;
+  color: var(--ag-select-text, #475467);
+}
+
+.ag-select-select-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ag-select-select-all input {
+  margin: 0;
+  accent-color: var(--ag-select-accent, #4f46e5);
+  cursor: pointer;
+}
+
+.ag-select-counts {
+  color: var(--ag-select-placeholder, #98a2b3);
+  white-space: nowrap;
 }
