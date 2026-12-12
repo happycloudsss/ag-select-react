@@ -8,9 +8,15 @@ Powerful popover grid selector built on [AG Grid](https://www.ag-grid.com/) + [F
 
 ## Install
 
+Not on npm yet — install straight from GitHub (the package builds itself on install):
+
 ```bash
-npm install ag-select-react ag-grid-community ag-grid-react react react-dom
+npm install github:happycloudsss/ag-select-react ag-grid-community ag-grid-react react react-dom
+# or pin a release:
+# npm install github:happycloudsss/ag-select-react#v0.1.0
 ```
+
+> The npm name `ag-select-react` is reserved; a registry release may follow later.
 
 ## Usage
 
