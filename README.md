@@ -66,7 +66,7 @@ import 'ag-select-react/style.css'
 | `searchMode`   | `'server' \| 'local'`                           | `'server'`       | Lazy search: re-query `loadOptions`, or load once then filter locally |
 | `searchFilter` | `(row: Row, keyword: string) => boolean`        | —                | Custom row matcher for local search (search specific fields, pinyin, …) |
 | `isRowDisabled`| `(row: Row) => boolean`                         | —                | Disable specific rows: not selectable, skipped by select-all |
-| `rowKey`       | `string`                                        | `'id'`           | Field used as the stable row identity                  |
+| `rowKey`       | `string \| ((row: Row) => string)`              | `'id'`           | Row identity: field name, or key function for composite keys |
 | `labelField`   | `string`                                        | label→name→id    | Field rendered in the trigger and chips                |
 | `renderLabel`  | `(row: Row) => ReactNode`                       | —                | Custom rich display for selected rows (trigger/chips)  |
 | `multiple`     | `boolean`                                       | `false`          | Multi-select: checkboxes, select-all, counts, chips    |
@@ -110,6 +110,17 @@ Helpers re-exported from the package root: `containsKeyword`, `filterRows`, `get
 
 Both contracts always resolve selected rows through `onChange`'s second argument
 (`selectedRows: Row[]`). `getRowKey`/`keysToValue`/`valueToKeys` are exported for conversions.
+
+## Composite keys
+
+When a single field does not identify a row, pass a key function to `rowKey`:
+
+```tsx
+<AgSelect rowData={orders} rowKey={(row) => `${row.tenantId}:${row.orderNo}`} />
+```
+
+Keys flow consistently through values, row caching and selection. Avoid relying on the
+JSON-snapshot fallback (it is field-order sensitive and unstable across data changes).
 
 ## Theming
 

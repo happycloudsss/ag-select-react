@@ -46,6 +46,7 @@ import {
   toggleVisibleKeys,
   valueToKeys,
   type Row,
+  type RowKeySelector,
   type SelectValue,
 } from './selection'
 
@@ -62,7 +63,7 @@ export {
   toggleVisibleKeys,
   valueToKeys,
 } from './selection'
-export type { Row, SelectValue }
+export type { Row, RowKeySelector, SelectValue }
 
 /** Value prop type: row keys ('key' contract) or full rows ('row' contract). */
 export type AgSelectValue = SelectValue
@@ -86,8 +87,8 @@ export interface AgSelectProps {
   /** Disable specific rows: not selectable, skipped by select-all. A row that is
    *  already selected stays selected (and can be deselected) even if disabled. */
   isRowDisabled?: (row: Row) => boolean
-  /** Field used as the stable row identity. Default: 'id'. */
-  rowKey?: string
+  /** Row identity: a field name (default `'id'`) or a key function for composite keys. */
+  rowKey?: RowKeySelector
   /** Field rendered in the trigger / chips. Default: label → name → id. */
   labelField?: string
   /** Custom display for a selected row in the trigger / chips (overrides `labelField`). */

@@ -1,7 +1,17 @@
 export type Row = Record<string, unknown>
 
-/** Stable identity of a row: the `rowKey` field, falling back to `id`, then to the row itself. */
-export function getRowKey(row: Row, rowKey = 'id'): string {
+/** How a row's identity is derived: a field name, or a custom key function
+ *  (e.g. for composite keys like `${tenantId}:${orderNo}`). */
+export type RowKeySelector = string | ((row: Row) => string)
+
+/**
+ * Stable identity of a row: the `rowKey` field (or the custom key function),
+ * falling back to `id`, then to a JSON snapshot of the row. The snapshot is a
+ * last resort — it is field-order sensitive and changes when row data changes;
+ * prefer an explicit key.
+ */
+export function getRowKey(row: Row, rowKey: RowKeySelector = 'id'): string {
+  if (typeof rowKey === 'function') return String(rowKey(row))
   const v = row[rowKey] ?? row.id
   return v == null ? JSON.stringify(row) : String(v)
 }
@@ -66,7 +76,7 @@ export type SelectValue = string | string[] | Row | Row[] | null
 export function valueToKeys(
   value: SelectValue | undefined,
   valueType: 'key' | 'row',
-  rowKey = 'id',
+  rowKey: RowKeySelector = 'id',
 ): string[] {
   if (value == null) return []
   if (valueType === 'row') {

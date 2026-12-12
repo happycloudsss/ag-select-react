@@ -22,6 +22,13 @@ describe('getRowKey', () => {
     expect(getRowKey({ id: 7 })).toBe('7')
     expect(getRowKey({ name: 'x' })).toBe(JSON.stringify({ name: 'x' }))
   })
+
+  it('supports composite keys via a key function, stable across field order', () => {
+    const keyOf = (r: Row) => `${String(r.dept)}/${String(r.code)}`
+    expect(getRowKey({ dept: 'A', code: 'x1' }, keyOf)).toBe('A/x1')
+    expect(getRowKey({ code: 'x1', dept: 'A' }, keyOf)).toBe('A/x1')
+    expect(getRowKey({ dept: 2, code: 7 }, (r) => String(r.dept) + String(r.code))).toBe('27')
+  })
 })
 
 describe('getRowLabel', () => {
@@ -122,6 +129,21 @@ describe('valueToKeys', () => {
 
   it('row contract: honors a custom rowKey field', () => {
     expect(valueToKeys({ code: 'x' }, 'row', 'code')).toEqual(['x'])
+  })
+
+  it('row contract: honors a key function for composite keys', () => {
+    const keyOf = (r: Row) => `${String(r.dept)}/${String(r.code)}`
+    expect(valueToKeys({ dept: 'A', code: 'x1' }, 'row', keyOf)).toEqual(['A/x1'])
+    expect(
+      valueToKeys(
+        [
+          { dept: 'A', code: 'x1' },
+          { dept: 'B', code: 'x1' },
+        ],
+        'row',
+        keyOf,
+      ),
+    ).toEqual(['A/x1', 'B/x1'])
   })
 })
 

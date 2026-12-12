@@ -24,6 +24,14 @@ const allUsers: Row[] = Array.from({ length: 23 }, (_, i) => ({
   role: i % 3 === 0 ? 'Admin' : i % 3 === 1 ? 'Editor' : 'Viewer',
 }))
 
+// no single id field: dept+code together identify a row
+const compositeRows: Row[] = [
+  { dept: 'A', code: 'x1', label: 'Alpha (A/x1)' },
+  { dept: 'A', code: 'x2', label: 'Alpha (A/x2)' },
+  { dept: 'B', code: 'x1', label: 'Beta (B/x1)' },
+  { dept: 'B', code: 'x2', label: 'Beta (B/x2)' },
+]
+
 /** Mock server: 800ms latency, filters label/role by keyword. */
 const loadUsers = (keyword: string): Promise<Row[]> =>
   new Promise((resolve) => {
@@ -56,6 +64,7 @@ function Section(props: { title: string; hint?: string; children: React.ReactNod
 export default function App() {
   const [multiValue, setMultiValue] = useState<string[]>(['1', '3'])
   const [rowValue, setRowValue] = useState<Row[]>([tableRows[1]])
+  const [compositeValue, setCompositeValue] = useState<string[]>(['A/x1'])
 
   return (
     <main
@@ -243,6 +252,29 @@ export default function App() {
           width={420}
           placeholder="Pick rows…"
         />
+      </Section>
+
+      <Section
+        title="12 · Composite keys (rowKey as function)"
+        hint="Rows are identified by dept+code combined — note 'x1' appears under two depts. Keys in the value are 'A/x1' style, not JSON snapshots."
+      >
+        <AgSelect
+          rowData={compositeRows}
+          columnDefs={[
+            { field: 'dept', headerName: 'Dept', width: 90 },
+            { field: 'code', headerName: 'Code', width: 100 },
+            { field: 'label', headerName: 'Label', flex: 1 },
+          ]}
+          rowKey={(row) => `${String(row.dept)}/${String(row.code)}`}
+          multiple
+          value={compositeValue}
+          onChange={(v) => setCompositeValue(v as string[])}
+          width={420}
+          placeholder="Pick rows…"
+        />
+        <pre style={{ margin: '10px 0 0', fontSize: 12.5, color: '#475467' }}>
+          value = {JSON.stringify(compositeValue)}
+        </pre>
       </Section>
     </main>
   )

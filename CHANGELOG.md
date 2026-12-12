@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0] - 2026-12-12
+
+### Added
+
+- `rowKey` now accepts a key function `((row: Row) => string)` for composite keys,
+  alongside the existing field-name form. Exported `RowKeySelector` type.
+
 ## [0.4.0] - 2026-12-12
 
 ### Added
