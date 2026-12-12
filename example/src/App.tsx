@@ -229,6 +229,21 @@ export default function App() {
           placeholder="Pick users…"
         />
       </Section>
+
+      <Section
+        title="11 · Disabled rows (isRowDisabled)"
+        hint="Rows with qty < 10 are disabled: greyed out, not selectable, skipped by select-all. Beta is pre-selected while disabled — it stays selected and can still be removed."
+      >
+        <AgSelect
+          rowData={tableRows}
+          columnDefs={tableColumns}
+          multiple
+          isRowDisabled={(row) => Number(row.qty) < 10}
+          defaultValue={['2', '5']}
+          width={420}
+          placeholder="Pick rows…"
+        />
+      </Section>
     </main>
   )
 }

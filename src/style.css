@@ -199,6 +199,17 @@
   background-color: var(--ag-select-selected-bg, #eef2ff) !important;
 }
 
+/* disabled rows: not selectable; already-selected rows keep their state */
+.ag-select-row-disabled {
+  color: var(--ag-select-disabled-text, #98a2b3) !important;
+  cursor: not-allowed;
+}
+
+.ag-select-chip--disabled {
+  background: var(--ag-select-disabled-bg, #f2f4f7);
+  color: var(--ag-select-disabled-text, #98a2b3);
+}
+
 /* ---- loading / empty overlays ---- */
 
 .ag-select-loading,

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0] - 2026-12-12
+
+### Added
+
+- `isRowDisabled` prop: disable specific rows — greyed out, not selectable, skipped by
+  select-all. Already-selected rows stay selected and can still be deselected.
+  Exported `allowedSelectionKeys` helper.
+
 ## [0.3.0] - 2026-12-12
 
 ### Added

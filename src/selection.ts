@@ -41,6 +41,18 @@ export function sameKeySet(a: readonly string[], b: readonly string[]): boolean 
   return b.every((k) => set.has(k))
 }
 
+/**
+ * Keys a user interaction may set: enabled rows, plus rows that are already
+ * selected (disabled rows may stay selected and be deselected, but never re-selected).
+ */
+export function allowedSelectionKeys(
+  keys: readonly string[],
+  selectedKeys: readonly string[],
+  isDisabled: (key: string) => boolean,
+): string[] {
+  return keys.filter((k) => !isDisabled(k) || selectedKeys.includes(k))
+}
+
 /** Normalize a controlled/uncontrolled value prop into an internal key array. */
 export function normalizeKeys(value: string | string[] | null | undefined): string[] {
   if (value == null) return []

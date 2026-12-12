@@ -37,6 +37,7 @@ ModuleRegistry.registerModules([AllCommunityModule])
 import { agSelectGridTheme } from './theme'
 import { applySearch } from './keyword'
 import {
+  allowedSelectionKeys,
   getRowKey,
   getRowLabel,
   keysToValue,
@@ -51,6 +52,7 @@ import {
 export { containsKeyword, filterRows, applySearch } from './keyword'
 export { agSelectGridTheme }
 export {
+  allowedSelectionKeys,
   getRowKey,
   getRowLabel,
   keysToValue,
@@ -81,6 +83,9 @@ export interface AgSelectProps {
   /** Custom row matcher for local search (any data mode, and lazy 'local' mode).
    *  Receives the raw keyword; empty keywords skip matching entirely. */
   searchFilter?: (row: Row, keyword: string) => boolean
+  /** Disable specific rows: not selectable, skipped by select-all. A row that is
+   *  already selected stays selected (and can be deselected) even if disabled. */
+  isRowDisabled?: (row: Row) => boolean
   /** Field used as the stable row identity. Default: 'id'. */
   rowKey?: string
   /** Field rendered in the trigger / chips. Default: label → name → id. */
@@ -174,6 +179,7 @@ export function AgSelect({
   loadOptions,
   searchMode = 'server',
   searchFilter,
+  isRowDisabled,
   rowKey = 'id',
   labelField,
   renderLabel,
@@ -321,6 +327,11 @@ export function AgSelect({
     [rows, rowKey],
   )
 
+  const isDisabledRow = useCallback(
+    (row: Row | undefined) => row != null && (isRowDisabled?.(row) ?? false),
+    [isRowDisabled],
+  )
+
   const emit = useCallback(
     (keys: string[]) => {
       if (!isControlled) setUncontrolledKeys(keys)
@@ -379,14 +390,22 @@ export function AgSelect({
       const api = apiRef.current
       if (!api || api.isDestroyed()) return
       const keys = api.getSelectedNodes().map((n) => getRowKey(n.data as Row, rowKey))
-      if (!sameKeySet(keys, selectedKeys)) emit(keys)
+      const allowed = allowedSelectionKeys(keys, selectedKeys, (k) => isDisabledRow(resolveRow(k)))
+      if (sameKeySet(allowed, selectedKeys)) {
+        if (!sameKeySet(allowed, keys)) syncSelection() // grid drift (e.g. a disabled row was checked) — snap back
+        return
+      }
+      emit(allowed)
     },
-    [emit, rowKey, selectedKeys],
+    [emit, rowKey, selectedKeys, isDisabledRow, resolveRow, syncSelection],
   )
 
   const handleRowClicked = useCallback(
     (e: RowClickedEvent) => {
-      const key = getRowKey(e.data as Row, rowKey)
+      const row = e.data as Row
+      const key = getRowKey(row, rowKey)
+      // disabled rows can only be deselected, never re-selected
+      if (isDisabledRow(row) && !selectedKeys.includes(key)) return
       if (multiple) {
         emit(toggleKey(selectedKeys, key, true))
       } else {
@@ -394,16 +413,17 @@ export function AgSelect({
         handleOpenChange(false)
       }
     },
-    [emit, handleOpenChange, multiple, rowKey, selectedKeys],
+    [emit, handleOpenChange, multiple, rowKey, selectedKeys, isDisabledRow],
   )
 
   // ---- derived selection UI ----
-  const visibleKeys = useMemo(
-    () => visibleRows.map((r) => getRowKey(r, rowKey)),
-    [visibleRows, rowKey],
+  const selectableVisibleKeys = useMemo(
+    () => visibleRows.filter((r) => !isDisabledRow(r)).map((r) => getRowKey(r, rowKey)),
+    [visibleRows, rowKey, isDisabledRow],
   )
   const allVisibleSelected =
-    visibleKeys.length > 0 && visibleKeys.every((k) => selectedKeys.includes(k))
+    selectableVisibleKeys.length > 0 &&
+    selectableVisibleKeys.every((k) => selectedKeys.includes(k))
 
   // trigger / chips display: custom render first, then labelField text
   const displayLabel = (row: Row): ReactNode =>
@@ -412,15 +432,21 @@ export function AgSelect({
   const selectedRow = selectedKeys[0] != null ? resolveRow(selectedKeys[0]) : undefined
   const singleLabel = selectedRow ? displayLabel(selectedRow) : (selectedKeys[0] ?? '')
 
-  const rowSelection: RowSelectionOptions = multiple
-    ? {
-        mode: 'multiRow',
-        checkboxes: true,
-        headerCheckbox: showHeaderResolved,
-        enableClickSelection: false,
-        selectAll: 'filtered',
-      }
-    : { mode: 'singleRow', checkboxes: false, enableClickSelection: false }
+  const rowSelection: RowSelectionOptions = {
+    isRowSelectable: (params) => {
+      const row = params.data as Row
+      return !isDisabledRow(row) || selectedKeys.includes(getRowKey(row, rowKey))
+    },
+    ...(multiple
+      ? {
+          mode: 'multiRow',
+          checkboxes: true,
+          headerCheckbox: showHeaderResolved,
+          enableClickSelection: false,
+          selectAll: 'filtered',
+        }
+      : { mode: 'singleRow', checkboxes: false, enableClickSelection: false }),
+  }
 
   const onTriggerKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (disabled) return
@@ -483,7 +509,14 @@ export function AgSelect({
                   const row = resolveRow(k)
                   const plain = row ? getRowLabel(row, labelField) : k
                   return (
-                    <span className="ag-select-chip" key={k}>
+                    <span
+                      className={
+                        row && isDisabledRow(row)
+                          ? 'ag-select-chip ag-select-chip--disabled'
+                          : 'ag-select-chip'
+                      }
+                      key={k}
+                    >
                       <span className="ag-select-chip-label">{row ? displayLabel(row) : k}</span>
                       <button
                         type="button"
@@ -565,11 +598,14 @@ export function AgSelect({
                   onSelectionChanged={handleSelectionChanged}
                   onModelUpdated={syncSelection}
                   onRowClicked={handleRowClicked}
-                  getRowClass={(params) =>
-                    selectedKeys.includes(getRowKey(params.data as Row, rowKey))
-                      ? 'ag-select-row-selected'
-                      : undefined
-                  }
+                getRowClass={(params) => {
+                  const row = params.data as Row
+                  const classes: string[] = []
+                  if (selectedKeys.includes(getRowKey(row, rowKey)))
+                    classes.push('ag-select-row-selected')
+                  if (isDisabledRow(row)) classes.push('ag-select-row-disabled')
+                  return classes.length ? classes : undefined
+                }}
                   onGridReady={(params) => {
                     apiRef.current = params.api
                   }}
@@ -583,7 +619,7 @@ export function AgSelect({
                     <input
                       type="checkbox"
                       checked={allVisibleSelected}
-                      onChange={() => emit(toggleVisibleKeys(selectedKeys, visibleKeys))}
+                      onChange={() => emit(toggleVisibleKeys(selectedKeys, selectableVisibleKeys))}
                     />
                     {selectAllText}
                   </label>

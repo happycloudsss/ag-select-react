@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  allowedSelectionKeys,
   getRowKey,
   getRowLabel,
   keysToValue,
@@ -71,6 +72,23 @@ describe('sameKeySet', () => {
     expect(sameKeySet([], [])).toBe(true)
     expect(sameKeySet(['a'], ['a', 'b'])).toBe(false)
     expect(sameKeySet(['a'], ['b'])).toBe(false)
+  })
+})
+
+describe('allowedSelectionKeys', () => {
+  const isDisabled = (k: string) => k === 'd'
+
+  it('drops newly selected disabled keys', () => {
+    expect(allowedSelectionKeys(['a', 'd'], ['a'], isDisabled)).toEqual(['a'])
+    expect(allowedSelectionKeys(['d'], [], isDisabled)).toEqual([])
+  })
+
+  it('keeps already-selected disabled keys', () => {
+    expect(allowedSelectionKeys(['a', 'd'], ['a', 'd'], isDisabled)).toEqual(['a', 'd'])
+  })
+
+  it('allows removing a selected disabled key', () => {
+    expect(allowedSelectionKeys([], ['a', 'd'], isDisabled)).toEqual([])
   })
 })
 
