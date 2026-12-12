@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0] - 2026-12-12
+
+### Added
+
+- `searchMode: 'server' | 'local'` for lazy loading: `'local'` loads rows once per open and
+  filters search locally instead of re-querying `loadOptions` on every keystroke
+
 ## [0.1.0] - 2026-12-12
 
 ### Added

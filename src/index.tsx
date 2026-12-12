@@ -75,6 +75,9 @@ export interface AgSelectProps {
   options?: Array<string | number | { label: string; value: string | number }>
   /** Lazy data source: rows load on open and re-load on search (server-side filtering). */
   loadOptions?: (keyword: string) => Promise<Row[]>
+  /** Lazy search strategy: 'server' (default) re-queries `loadOptions` on search;
+   *  'local' loads once per open and filters the loaded rows locally. */
+  searchMode?: 'server' | 'local'
   /** Field used as the stable row identity. Default: 'id'. */
   rowKey?: string
   /** Field rendered in the trigger / chips. Default: label → name → id. */
@@ -166,6 +169,7 @@ export function AgSelect({
   columnDefs,
   options,
   loadOptions,
+  searchMode = 'server',
   rowKey = 'id',
   labelField,
   renderLabel,
@@ -262,10 +266,15 @@ export function AgSelect({
     [disabled],
   )
 
-  // lazy: load on every open, and on (debounced) search changes while open
+  // lazy + local: load the full set once per open; search filters locally afterwards
   useEffect(() => {
-    if (open && loadOptions) void load(debouncedSearch)
-  }, [open, debouncedSearch, loadOptions, load])
+    if (open && loadOptions && searchMode === 'local') void load('')
+  }, [open, loadOptions, searchMode, load])
+
+  // lazy + server (default): re-query on every open and on (debounced) search changes
+  useEffect(() => {
+    if (open && loadOptions && searchMode === 'server') void load(debouncedSearch)
+  }, [open, debouncedSearch, loadOptions, searchMode, load])
 
   // debounce client/server search input
   useEffect(() => {
@@ -274,8 +283,8 @@ export function AgSelect({
   }, [search])
 
   const visibleRows = useMemo(
-    () => (loadOptions ? rows : filterRows(rows, debouncedSearch)),
-    [rows, debouncedSearch, loadOptions],
+    () => (loadOptions && searchMode === 'server' ? rows : filterRows(rows, debouncedSearch)),
+    [rows, debouncedSearch, loadOptions, searchMode],
   )
 
   // ---- selection ----

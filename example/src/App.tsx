@@ -196,6 +196,23 @@ export default function App() {
           emptyText="无匹配结果"
         />
       </Section>
+
+      <Section
+        title="9 · Lazy loading + local search (searchMode)"
+        hint="searchMode='local': loads once per open, then typing filters locally — no loading flash."
+      >
+        <AgSelect
+          loadOptions={loadUsers}
+          columnDefs={[
+            { field: 'label', headerName: 'User', flex: 1 },
+            { field: 'role', headerName: 'Role', width: 110 },
+          ]}
+          searchMode="local"
+          multiple
+          width={400}
+          placeholder="Pick users…"
+        />
+      </Section>
     </main>
   )
 }
